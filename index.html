@@ -1,115 +1,46 @@
 <!DOCTYPE html>
 <html lang="or"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b6e4f">
-<title>Rath Yatra Game - OdiaTube</title>
+<title>Rath Yatra Game</title>
 <link rel="icon" href="./IMG-20261226-WA4843.jpg">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;text-align:center;background:#0b6e4f;color:#fff;padding:8px}
 .top{background:#063f2c;padding:10px;border-radius:12px;border:2px solid #d4af37;display:flex;justify-content:space-between}
-.top b{color:#ffd700;font-size:18px}
-.coin{background:#fff3cd;color:#000;padding:6px 12px;border-radius:20px;font-weight:bold;border:2px solid #d4af37}
+.top b{color:#ffd700}
+.coin{background:#fff3cd;color:#000;padding:6px 12px;border-radius:20px;font-weight:bold}
 .box{background:#fffdf5;color:#111;max-width:430px;margin:10px auto;border-radius:18px;padding:12px;border:3px solid #d4af37}
-#road{position:relative;width:100%;height:380px;background:linear-gradient(#87ceeb 0%,#fff3cd 30%,#f5e6a8 100%);border-radius:12px;overflow:hidden;border:2px solid #0b6e4f}
-#rath{position:absolute;bottom:10px;left:45%;font-size:55px;transition:left .15s;z-index:5}
-.item{position:absolute;font-size:32px;z-index:2}
-#scoreBar{display:flex;justify-content:space-between;font-weight:bold;margin:8px 0}
-button{width:100%;padding:14px;border:0;border-radius:12px;font-size:18px;margin-top:8px;cursor:pointer;font-weight:bold}
+#road{position:relative;width:100%;height:380px;background:linear-gradient(#87ceeb,#fff3cd);border-radius:12px;overflow:hidden;border:2px solid #0b6e4f}
+#rath{position:absolute;bottom:10px;left:45%;font-size:55px}
+.item{position:absolute;font-size:32px}
+button{width:100%;padding:14px;border:0;border-radius:12px;font-size:18px;margin-top:8px;font-weight:bold;cursor:pointer}
 .btn{background:#0b6e4f;color:#ffd700;border:2px solid #d4af37}
 .btn2{background:#d4af37;color:#000}
-.controls{display:flex;gap:10px}
-.controls button{font-size:28px}
-.muted{font-size:12px;color:#777}
+.controls{display:flex;gap:10px}.controls button{font-size:28px}
 </style></head>
 <body>
 <div class="top"><b>🛕 RATH YATRA</b><div class="coin">🪙 <span id="coinTop">0</span></div></div>
 <div class="box">
-<p style="margin:0"><b>ରଥ ଟାଣି ପୁରୀ ଯାଅ! 🏆</b></p>
-<div id="scoreBar"><span>🍬 ଲଡୁ: <span id="laddu">0</span></span><span>📍 ଦୂରତା: <span id="dist">0</span>m / 500m</span><span>❤️ <span id="life">3</span></span></div>
+<p><b>ରଥ ଟାଣି ପୁରୀ ଯାଅ! 🏆</b></p>
+<p><b>🍬 ଲଡୁ: <span id="laddu">0</span> | 📍 <span id="dist">0</span>m / 500m | ❤️ <span id="life">3</span></b></p>
 <div id="road"><div id="rath">🛕</div></div>
-<p id="msg"><b>START ଦବାଅ! ରଥକୁ ବାମ-ଡାହାଣ କର!</b></p>
+<p id="msg"><b>START ଦବାଅ!</b></p>
 <div class="controls"><button class="btn" onclick="move(-1)">⬅️</button><button class="btn" onclick="move(1)">➡️</button></div>
 <button class="btn" id="startBtn" onclick="startGame()">▶️ START YATRA</button>
 <button class="btn2" onclick="watchAd()">📺 Ad ଦେଖ - 50 Coin</button>
-<p class="muted">🍬 ଲଡୁ = 10 Coin | 🪙 Coin = 20 Coin | 🪔 ଦୀପ = Life +1 | 👥 ଭିଡ଼ ବାଜିଲେ Life -1 | 500m ଗଲେ JACKPOT 500 Coin!</p>
+<p style="font-size:12px;color:#777">🍬=10 Coin | 🪙=20 Coin | 🪔=Life+1 | 👥=Life-1 | 500m=500 Coin Jackpot</p>
 </div>
 <script>
 let coin=Number(localStorage.getItem("odia_coin")||0);
-let rathPos=45, ladduCount=0, dist=0, life=3, playing=false, gameTimer=null, spawnTimer=null;
-let road=document.getElementById("road"), rath=document.getElementById("rath");
-function updateUI(){
- document.getElementById("coinTop").textContent=coin;
- document.getElementById("laddu").textContent=ladduCount;
- document.getElementById("dist").textContent=dist;
- document.getElementById("life").textContent=life;
- localStorage.setItem("odia_coin",coin);
-}
-function move(dir){
- rathPos+=dir*12;
- if(rathPos<5) rathPos=5; if(rathPos>85) rathPos=85;
- rath.style.left=rathPos+"%";
-}
-function startGame(){
- if(playing) return;
- ladduCount=0; dist=0; life=3; rathPos=45; playing=true;
- document.getElementById("startBtn").textContent="🚩 YATRA ଚାଲିଛି...";
- document.getElementById("msg").textContent="ରଥ ଚାଲିଲା! ଲଡୁ ଗୋଟାଅ!";
- // clear old items
- document.querySelectorAll(".item").forEach(e=>e.remove());
- gameTimer=setInterval(()=>{
-  dist+=5;
-  if(dist>=500){ winGame(); return; }
-  updateUI();
- },200);
- spawnTimer=setInterval(spawnItem,700);
-}
-function spawnItem(){
- if(!playing) return;
- let items=["🍬","🍬","🪙","🪔","👥","👥","🍩"];
- let em=items[Math.floor(Math.random()*items.length)];
- let div=document.createElement("div");
- div.className="item"; div.textContent=em;
- div.style.left=Math.floor(Math.random()*85)+"%"; div.style.top="0px";
- road.appendChild(div);
- let top=0;
- let fall=setInterval(()=>{
-  if(!playing){ clearInterval(fall); div.remove(); return; }
-  top+=6; div.style.top=top+"px";
-  // collision with rath - rath at bottom
-  if(top>300){
-   let itemLeft=parseFloat(div.style.left);
-   if(Math.abs(itemLeft-rathPos)<12){
-    if(em=="🍬"){ ladduCount++; coin+=10; document.getElementById("msg").textContent="🍬 ଲଡୁ ପାଇଲୁ! +10 Coin!"; }
-    if(em=="🪙"){ coin+=20; document.getElementById("msg").textContent="🪙 Coin ପାଇଲୁ! +20 Coin!"; }
-    if(em=="🪔"){ life++; document.getElementById("msg").textContent="🪔 ଦୀପ ପାଇଲୁ! Life +1!"; }
-    if(em=="👥"){ life--; document.getElementById("msg").textContent="😢 ଭିଡ଼ ବାଜିଗଲା! Life -1"; if(life<=0){ gameOver(); } }
-    if(em=="🍩"){ coin+=5; document.getElementById("msg").textContent="🍩 ମାଲପୁଆ! +5 Coin"; }
-    updateUI();
-   }
-   clearInterval(fall); div.remove();
-  }
-  if(top>380){ clearInterval(fall); div.remove(); }
- },30);
-}
-function winGame(){
- playing=false; clearInterval(gameTimer); clearInterval(spawnTimer);
- coin+=500; updateUI();
- document.getElementById("msg").textContent="🎉 ପୁରୀ ପହଞ୍ଚିଗଲୁ! JACKPOT +500 Coin!";
- document.getElementById("startBtn").textContent="🔄 ଆଉ ଥରେ YATRA";
- alert("🎉 ଜଗନ୍ନାଥ! ପୁରୀ ପହଞ୍ଚିଗଲୁ! +500 Coin 🛕");
-}
-function gameOver(){
- playing=false; clearInterval(gameTimer); clearInterval(spawnTimer);
- document.getElementById("msg").textContent="😢 Yatra ଅଟକିଗଲା! ଆଉ ଥରେ ଚେଷ୍ଟା କର!";
- document.getElementById("startBtn").textContent="🔄 ଆଉ ଥରେ YATRA";
-}
-function watchAd(){ coin+=50; updateUI(); alert("Ad ଦେଖିଲୁ! +50 Coin"); }
+let rathPos=45,ladduCount=0,dist=0,life=3,playing=false,gameTimer=null,spawnTimer=null;
+let road=document.getElementById("road"),rath=document.getElementById("rath");
+function updateUI(){document.getElementById("coinTop").textContent=coin;document.getElementById("laddu").textContent=ladduCount;document.getElementById("dist").textContent=dist;document.getElementById("life").textContent=life;localStorage.setItem("odia_coin",coin);}
+function move(dir){rathPos+=dir*12;if(rathPos<5)rathPos=5;if(rathPos>85)rathPos=85;rath.style.left=rathPos+"%";}
+function startGame(){if(playing)return;ladduCount=0;dist=0;life=3;rathPos=45;playing=true;document.getElementById("startBtn").textContent="🚩 YATRA ଚାଲିଛି...";document.querySelectorAll(".item").forEach(e=>e.remove());gameTimer=setInterval(()=>{dist+=5;if(dist>=500){winGame();return;}updateUI();},200);spawnTimer=setInterval(spawnItem,700);}
+function spawnItem(){if(!playing)return;let items=["🍬","🍬","🪙","🪔","👥","👥","🍩"];let em=items[Math.floor(Math.random()*items.length)];let div=document.createElement("div");div.className="item";div.textContent=em;div.style.left=Math.floor(Math.random()*85)+"%";div.style.top="0px";road.appendChild(div);let top=0;let fall=setInterval(()=>{if(!playing){clearInterval(fall);div.remove();return;}top+=6;div.style.top=top+"px";if(top>300){let itemLeft=parseFloat(div.style.left);if(Math.abs(itemLeft-rathPos)<12){if(em=="🍬"){ladduCount++;coin+=10;document.getElementById("msg").textContent="🍬 ଲଡୁ! +10 Coin";}if(em=="🪙"){coin+=20;document.getElementById("msg").textContent="🪙 Coin! +20 Coin";}if(em=="🪔"){life++;document.getElementById("msg").textContent="🪔 ଦୀପ! Life+1";}if(em=="👥"){life--;document.getElementById("msg").textContent="😢 ଭିଡ଼ ବାଜିଗଲା!";if(life<=0)gameOver();}if(em=="🍩"){coin+=5;document.getElementById("msg").textContent="🍩 ମାଲପୁଆ! +5 Coin";}updateUI();}clearInterval(fall);div.remove();}if(top>380){clearInterval(fall);div.remove();}},30);}
+function winGame(){playing=false;clearInterval(gameTimer);clearInterval(spawnTimer);coin+=500;updateUI();document.getElementById("msg").textContent="🎉 ପୁରୀ ପହଞ୍ଚିଗଲୁ! +500 Coin!";document.getElementById("startBtn").textContent="🔄 ଆଉ ଥରେ";alert("🎉 ପୁରୀ ପହଞ୍ଚିଗଲୁ! +500 Coin");}
+function gameOver(){playing=false;clearInterval(gameTimer);clearInterval(spawnTimer);document.getElementById("msg").textContent="😢 ଅଟକିଗଲା! ଆଉ ଥରେ!";document.getElementById("startBtn").textContent="🔄 ଆଉ ଥରେ";}
+function watchAd(){coin+=50;updateUI();alert("Ad ଦେଖିଲୁ! +50 Coin");}
 updateUI();
-// keyboard
-document.addEventListener("keydown",e=>{ if(e.key=="ArrowLeft") move(-1); if(e.key=="ArrowRight") move(1); });
-// touch swipe
-let sx=0; road.addEventListener("touchstart",e=>sx=e.touches[0].clientX);
-road.addEventListener("touchmove",e=>{ let dx=e.touches[0].clientX-sx; if(dx>20){move(1);sx=e.touches[0].clientX} if(dx<-20){move(-1);sx=e.touches[0].clientX} });
-</script></body></html>
+document.addEventListener("keydown",e=>{if(e.key=="ArrowLeft")move(-1);if(e.key=="ArrowRight")move(1);});
 </script></body></html>
